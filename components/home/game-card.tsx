@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { type GameCatalogItem, formatRupiah, startingPrice } from '@/lib/data'
 
@@ -6,12 +5,10 @@ export function GameCard({ game }: { game: GameCatalogItem }) {
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_8px_30px_-10px_var(--primary)]">
       <div className="relative aspect-square overflow-hidden">
-        <Image
+        <img
           src={game.image}
           alt={`Ilustrasi ${game.name}`}
-          fill
-          sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <span className="absolute left-2 top-2 rounded-md bg-background/80 px-2 py-0.5 text-[10px] font-medium text-foreground backdrop-blur">
           {game.category}
