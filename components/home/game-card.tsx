@@ -8,6 +8,7 @@ export function GameCard({ game }: { game: GameCatalogItem }) {
         <img
           src={game.image}
           alt={`Ilustrasi ${game.name}`}
+          referrerPolicy="no-referrer"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <span className="absolute left-2 top-2 rounded-md bg-background/80 px-2 py-0.5 text-[10px] font-medium text-foreground backdrop-blur">
