@@ -1,8 +1,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { type Game, formatRupiah, startingPrice } from '@/lib/data'
+import { type GameCatalogItem, formatRupiah, startingPrice } from '@/lib/data'
 
-export function GameCard({ game }: { game: Game }) {
+export function GameCard({ game }: { game: GameCatalogItem }) {
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_8px_30px_-10px_var(--primary)]">
       <div className="relative aspect-square overflow-hidden">

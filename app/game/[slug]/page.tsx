@@ -3,10 +3,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ChevronLeft } from 'lucide-react'
-import { games, getGame } from '@/lib/data'
+import { fetchGames } from '@/lib/data'
 import { TopUpForm } from '@/components/game/top-up-form'
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const games = await fetchGames()
   return games.map((game) => ({ slug: game.slug }))
 }
 
@@ -16,13 +17,18 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const game = getGame(slug)
-  return { title: game ? `Top Up ${game.name}` : 'Game tidak ditemukan' }
+  const games = await fetchGames()
+  const game = games.find((item) => item.slug === slug)
+
+  return {
+    title: game ? `Top Up ${game.name}` : 'Game tidak ditemukan',
+  }
 }
 
 export default async function GamePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const game = getGame(slug)
+  const games = await fetchGames()
+  const game = games.find((item) => item.slug === slug)
   if (!game) notFound()
 
   return (
@@ -58,7 +64,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
           </div>
         </aside>
 
-        <TopUpForm slug={game.slug} />
+        <TopUpForm slug={game.slug} products={game.products} />
       </div>
     </main>
   )

@@ -16,7 +16,7 @@ function pick(value: string | string[] | undefined) {
 
 export default async function CheckoutPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams
-  const order = validateOrder({
+  const order = await validateOrder({
     game: pick(params.game),
     item: pick(params.item),
     uid: pick(params.uid),

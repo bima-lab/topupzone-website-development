@@ -1,3 +1,4 @@
+import { supabase } from './supabase'
 export type Product = {
   id: string
   label: string
@@ -27,6 +28,11 @@ export type Game = {
   }
   products: Product[]
 }
+  export type GameCatalogItem = Pick<
+  Game,
+  'slug' | 'name' | 'publisher' | 'category' | 'image' | 'products'
+>
+
 
 export type PaymentMethod = {
   id: string
@@ -268,7 +274,7 @@ export function getPayment(paymentId: string) {
   return paymentMethods.find((method) => method.id === paymentId)
 }
 
-export function startingPrice(game: Game) {
+export function startingPrice(game: GameCatalogItem) {
   return Math.min(...game.products.map((product) => product.price))
 }
 
@@ -296,16 +302,20 @@ export function resolveTransaction(tx: Transaction) {
   return { ...tx, game, product, payment, total }
 }
 
-export function validateOrder(input: {
+export async function validateOrder(input: {
   game?: string
   item?: string
   uid?: string
   zone?: string
   pay?: string
 }) {
-  const game = input.game ? getGame(input.game) : undefined
+  const game = input.game
+  ? (await fetchGames()).find((item) => item.slug === input.game)
+  : undefined
   if (!game) return { ok: false as const, error: 'Game tidak ditemukan.' }
-  const product = input.item ? getProduct(game, input.item) : undefined
+  const product = input.item
+  ? game.products.find((item) => item.id === input.item)
+  : undefined
   if (!product) return { ok: false as const, error: 'Nominal top up tidak valid.' }
   const uid = (input.uid ?? '').trim()
   if (!game.idPattern.test(uid)) return { ok: false as const, error: game.idError }
@@ -327,4 +337,63 @@ export function validateOrder(input: {
     zone: game.zone ? zone : undefined,
     total: product.price + payment.fee,
   }
+}
+
+export async function fetchGames(): Promise<Game[]> {
+  const { data: gameRows, error: gameError } = await supabase
+    .from('games')
+    .select('*')
+    .eq('is_active', true)
+    .order('sort_order')
+
+  if (gameError) {
+    console.error('Gagal mengambil game:', gameError)
+    return []
+  }
+
+  const { data: productRows, error: productError } = await supabase
+    .from('products')
+    .select('*')
+    .eq('is_active', true)
+
+  if (productError) {
+    console.error('Gagal mengambil produk:', productError)
+    return []
+  }
+
+  return (gameRows ?? []).map((row) => ({
+    slug: row.slug,
+    name: row.name,
+    publisher: row.publisher,
+    category: row.category,
+    image: row.image_url || row.image || '',
+    currency: row.currency,
+    idLabel: row.id_label,
+    idPlaceholder: row.id_placeholder,
+    idHint: row.id_hint,
+    idPattern: new RegExp(row.id_pattern, 'u'),
+    idError: row.id_error,
+
+    zone: row.zone_label
+      ? {
+          label: row.zone_label,
+          placeholder: row.zone_placeholder,
+          options: row.zone_options ?? undefined,
+          pattern: row.zone_pattern
+            ? new RegExp(row.zone_pattern, 'u')
+            : undefined,
+          error: row.zone_error,
+        }
+      : undefined,
+
+    products: (productRows ?? [])
+      .filter((product) => product.game_id === row.id)
+      .map((product) => ({
+        id: product.product_code ?? product.id,
+        label: product.amount_label || product.name,
+        price: Number(product.price),
+        bonus: product.bonus ?? undefined,
+        popular: Boolean(product.is_popular),
+      })),
+  }))
 }

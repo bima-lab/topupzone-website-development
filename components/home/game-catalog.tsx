@@ -2,10 +2,10 @@
 
 import { useState } from 'react'
 import { Search, X } from 'lucide-react'
-import { games } from '@/lib/data'
+import type { GameCatalogItem } from '@/lib/data'
 import { GameCard } from '@/components/home/game-card'
 
-export function GameCatalog() {
+export function GameCatalog({ games }: { games: GameCatalogItem[] }) {
   const [query, setQuery] = useState('')
   const normalized = query.trim().toLowerCase()
   const results = normalized

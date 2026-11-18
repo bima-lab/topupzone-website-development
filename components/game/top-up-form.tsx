@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Check, Info, ShieldAlert } from 'lucide-react'
-import { formatRupiah, getGame, getPayment, getProduct, paymentMethods } from '@/lib/data'
+import { formatRupiah, getGame, getPayment, paymentMethods, type Product } from '@/lib/data'
 import { FormStep } from '@/components/game/form-step'
 import { DemoBadge } from '@/components/demo-badge'
 import { cn } from '@/lib/utils'
@@ -13,7 +13,7 @@ type Errors = Partial<Record<'uid' | 'zone' | 'product' | 'payment', string>>
 const inputClass =
   'h-12 w-full rounded-xl border bg-background px-4 text-base placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/40'
 
-export function TopUpForm({ slug }: { slug: string }) {
+export function TopUpForm({ slug, products }: { slug: string; products: Product[] }) {
   const router = useRouter()
   const game = getGame(slug)!
   const [uid, setUid] = useState('')
@@ -23,7 +23,7 @@ export function TopUpForm({ slug }: { slug: string }) {
   const [errors, setErrors] = useState<Errors>({})
   const [submitting, setSubmitting] = useState(false)
 
-  const product = productId ? getProduct(game, productId) : undefined
+  const product = products.find((item) => item.id === productId)
   const payment = paymentId ? getPayment(paymentId) : undefined
   const total = product ? product.price + (payment?.fee ?? 0) : 0
 
@@ -154,7 +154,7 @@ export function TopUpForm({ slug }: { slug: string }) {
         <fieldset id="field-product" aria-describedby={errors.product ? 'product-error' : undefined}>
           <legend className="sr-only">Nominal top up</legend>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            {game.products.map((item) => {
+            {products.map((item) => {
               const selected = item.id === productId
               return (
                 <label
