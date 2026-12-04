@@ -8,6 +8,7 @@ export type Product = {
 }
 
 export type Game = {
+  id?: string
   slug: string
   name: string
   publisher: string
@@ -362,6 +363,7 @@ export async function fetchGames(): Promise<Game[]> {
   }
 
   return (gameRows ?? []).map((row) => ({
+    id: row.id,
     slug: row.slug,
     name: row.name,
     publisher: row.publisher,
@@ -389,7 +391,7 @@ export async function fetchGames(): Promise<Game[]> {
     products: (productRows ?? [])
       .filter((product) => product.game_id === row.id)
       .map((product) => ({
-        id: product.product_code ?? product.id,
+        id: product.id,
         label: product.amount_label || product.name,
         price: Number(product.price),
         bonus: product.bonus ?? undefined,

@@ -101,7 +101,17 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Sea
         </DemoNotice>
       </div>
 
-      <ConfirmOrder gameName={game.name} productLabel={product.label} total={total} />
+      <ConfirmOrder
+  gameId={game.id!}
+  productId={product.id}
+  gameSlug={game.slug}
+  paymentId={payment.id}
+  gameName={game.name}
+  productLabel={product.label}
+  playerId={uid}
+  zoneId={zone}
+  total={total}
+/>
     </main>
   )
 }
